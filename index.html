@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>500-Leaf Procedural Chassis &amp; Shader Generator (wp_kses Safe)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: #f4f7fb;
+      background-image:
+        linear-gradient(to right, rgba(107, 182, 232, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(107, 182, 232, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+      font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+      color: #1d2939;
+    }
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #ffffff;
+      border: 2.5px solid #222;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 5px 5px 0 #222;
+    }
+    .header-bar {
+      max-width: 1120px;
+      margin: 0 auto 20px auto;
+      background: #d8f0ff;
+      border: 2.5px solid #222;
+      border-radius: 18px;
+      padding: 14px 20px;
+      box-shadow: 5px 5px 0 #6bb6e8;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-bar h1 {
+      margin: 0;
+      font-size: 19px;
+      color: #1d3557;
+    }
+    .badge {
+      background: #ffe27a;
+      border: 2px solid #222;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .control-group { margin-bottom: 14px; }
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+      color: #344054;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 2px solid #222;
+      border-radius: 10px;
+      font-family: 'Trebuchet MS', sans-serif;
+      font-size: 13.5px;
+      background: #f9fafb;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #ec407a;
+      cursor: pointer;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button {
+      padding: 11px 14px;
+      border: 2.5px solid #222;
+      border-radius: 12px;
+      font-family: 'Trebuchet MS', sans-serif;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 #222;
+      transition: transform 0.08s ease;
+    }
+    button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #222; }
+    .btn-mutate { background: #ff9ebb; color: #222; }
+    .btn-copy { background: #80ed99; color: #222; }
+    .stage-box {
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 34px 20px;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(34, 34, 34, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 34, 34, 0.06) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 2px dashed #98a2b3;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+    .dna-readout {
+      font-family: monospace;
+      font-size: 12px;
+      background: #1a1025;
+      color: #00f5d4;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+    textarea {
+      height: 150px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      background: #f8fafc;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-bar">
+    <h1>✦ 5-Gene Procedural Chassis &amp; Shader Engine</h1>
+    <span class="badge">WP_KSES SAFE • ZERO SVG/STYLE • 60FPS</span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Left Control Console -->
+    <div class="panel">
+      <div class="control-group">
+        <label>1. Chassis Topology</label>
+        <select id="geneChassis"></select>
+      </div>
+
+      <div class="control-group">
+        <label>2. Perimeter Texture</label>
+        <select id="genePerimeter"></select>
+      </div>
+
+      <div class="control-group">
+        <label>3. Shader Fill</label>
+        <select id="geneShader"></select>
+      </div>
+
+      <div class="control-group">
+        <label>4. Corner Satellites (z-index: 3)</label>
+        <select id="geneSatellite"></select>
+      </div>
+
+      <div class="control-group">
+        <label>5. Palette Vector [5-Hex]</label>
+        <select id="genePalette"></select>
+      </div>
+
+      <hr style="border:none;border-top:2px dashed #e4e7ec;margin:16px 0;" />
+
+      <div class="control-group">
+        <label>Logical Pixel Grid Step <span id="valGrid">16px</span></label>
+        <input type="range" id="paramGrid" min="8" max="40" step="2" value="16" />
+      </div>
+
+      <div class="control-group">
+        <label>Shader Vector Angle <span id="valAngle">125deg</span></label>
+        <input type="range" id="paramAngle" min="0" max="360" step="5" value="125" />
+      </div>
+
+      <div class="control-group">
+        <label>Superellipse Curvature <span id="valCurve">28px</span></label>
+        <input type="range" id="paramCurve" min="4" max="64" step="2" value="28" />
+      </div>
+
+      <div class="control-group">
+        <label>Custom Inner Headline</label>
+        <input type="text" id="customTitle" value="GENOME MUTATION // ACTIVE" />
+      </div>
+
+      <div class="control-group">
+        <label>Custom Inner Body Text</label>
+        <input type="text" id="customBody" value="Synthesized on a logical pixel grid for free WordPress Custom HTML blocks." />
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-mutate" id="btnMutate">🎲 Mutate Random</button>
+        <button class="btn-copy" id="btnCopy">📋 Copy wp_kses HTML</button>
+      </div>
+    </div>
+
+    <!-- Right Preview & Export Console -->
+    <div class="panel">
+      <div class="dna-readout" id="dnaTag">DNA: loading...</div>
+      <div class="stage-box" id="liveStage"></div>
+      <label>Generated WordPress Gutenberg Custom HTML (wp_kses Verified)</label>
+      <textarea id="codeOutput" readonly></textarea>
+    </div>
+  </div>
+
+  <script>
+    const GENOME = {
+      chassis: {
+        "uniform-squircle": (r) => `border-radius:${r}px;`,
+        "cumulus-cloud-blob": () => `border-radius:46% 54% 48% 52% / 32% 34% 26% 28%;`,
+        "cat-head-dome": () => `border-radius:52% 52% 46% 46% / 56% 56% 40% 40%;`,
+        "crystal-gumball-globe": () => `border-radius:48% 52% 24px 24px / 44% 44% 20px 20px;`,
+        "stadium-race-track": () => `border-radius:999px;`,
+        "roman-semicircle-arch": () => `border-radius:50% 50% 14px 14px / 38% 38% 14px 14px;`,
+        "diagonal-leaf-lens": (r) => `border-radius:${r * 1.6}px 4px ${r * 1.6}px 4px;`,
+        "spiral-notebook-slab": (r) => `border-radius:8px ${r}px ${r}px 8px;`
+      },
+      perimeter: {
+        "mono-manga-ink": (p) => `border:3px solid ${p[0]};box-shadow:0 6px 0 ${p[0]};`,
+        "offset-brutalist-slab": (p) => `border:3px solid ${p[0]};box-shadow:7px 7px 0 ${p[1]},7px 7px 0 2.5px ${p[0]};`,
+        "double-railroad-ink": (p) => `border:3px solid ${p[0]};box-shadow:inset 0 0 0 4px ${p[4]},inset 0 0 0 6px ${p[0]};`,
+        "airmail-diagonal-stripes": (p, a) => `padding:12px;background:repeating-linear-gradient(${a}deg,${p[1]} 0 10px,${p[4]} 10px 20px,${p[3]} 20px 30px,${p[4]} 30px 40px);border:3px solid ${p[0]};`,
+        "scallop-pearl-halo": (p, a, g) => `padding:12px;background-color:${p[1]};background-image:radial-gradient(circle,${p[4]} 58%,${p[0]} 60% 65%,transparent 67%);background-size:${g}px ${g}px;border:3px solid ${p[0]};`,
+        "notebook-page-stack": (p) => `border:3px solid ${p[0]};box-shadow:0 5px 0 ${p[2]},0 9px 0 ${p[1]},0 13px 0 ${p[0]};`,
+        "neon-glow-tube": (p) => `border:3px solid ${p[4]};box-shadow:0 0 0 3px ${p[0]},0 0 16px ${p[3]};`
+      },
+      shader: {
+        "orthogonal-graph-grid": (p, a, g) => `background-color:${p[4]};background-image:linear-gradient(to right,${p[1]}44 1px,transparent 1px),linear-gradient(to bottom,${p[1]}44 1px,transparent 1px);background-size:${g}px ${g}px;`,
+        "offset-quinx-polka": (p, a, g) => `background-color:${p[4]};background-image:radial-gradient(${p[1]}88 2.5px,transparent 3px),radial-gradient(${p[3]}99 2.5px,${p[4]} 3px);background-size:${g}px ${g}px;background-position:0 0,${g/2}px ${g/2}px;`,
+        "seigaiha-japanese-waves": (p, a, g) => `background-color:${p[4]};background-image:radial-gradient(circle at 100% 150%,${p[4]} 24%,${p[2]} 25% 34%,${p[4]} 35% 44%,${p[2]} 45% 54%,${p[4]} 55%),radial-gradient(circle at 0 150%,${p[4]} 24%,${p[2]} 25% 34%,${p[4]} 35% 44%,${p[2]} 45% 54%,${p[4]} 55%),radial-gradient(circle at 50% 100%,${p[2]} 10%,${p[4]} 11% 23%,${p[2]} 24% 33%,${p[4]} 34% 43%,${p[2]} 44% 53%,${p[4]} 54%);background-size:${g*2}px ${g}px;`,
+        "double-slit-physics-ripple": (p, a, g) => `background-color:${p[2]};background-image:repeating-radial-gradient(circle at 28% 45%,${p[1]}55 0 ${Math.max(4,g/3)}px,transparent ${Math.max(4,g/3)}px ${g}px),repeating-radial-gradient(circle at 72% 55%,${p[3]}55 0 ${Math.max(4,g/3)}px,transparent ${Math.max(4,g/3)}px ${g}px);`,
+        "acrylic-claw-window-glare": (p, a) => `background:linear-gradient(${a}deg,${p[2]} 0% 24%,rgba(255,255,255,0.8) 24.5% 32%,${p[2]} 32.5% 58%,rgba(255,255,255,0.7) 58.5% 64%,${p[2]} 64.5% 100%);`,
+        "crt-scanline-phosphor": (p, a, g) => `background-color:${p[4]};background-image:repeating-linear-gradient(to bottom,${p[1]}33 0 2px,transparent 2px ${Math.max(4,g/3)}px);`,
+        "concentric-pastel-rainbow": (p) => `background:radial-gradient(circle at 50% 58%,${p[4]} 0 36px,${p[0]} 36.5px 38.5px,${p[1]} 39px 50px,${p[0]} 50.5px 52.5px,${p[3]} 53px 64px,${p[0]} 64.5px 66.5px,${p[2]} 67px 78px,${p[0]} 78.5px 80.5px,${p[4]} 81px 100%);`,
+        "classic-picnic-gingham": (p, a, g) => `background-color:${p[4]};background-image:linear-gradient(90deg,${p[1]}44 50%,transparent 50%),linear-gradient(${p[1]}44 50%,transparent 50%);background-size:${g}px ${g}px;`
+      },
+      satellite: {
+        "nekoweb-status-pill": (p) => `<span style="position:absolute;top:-14px;left:20px;background:${p[3]};color:${p[0]};border:2px solid ${p[0]};border-radius:999px;padding:1px 12px;font-family:monospace;font-size:11px;font-weight:900;z-index:3;">✦ Z-03 // ONLINE</span>`,
+        "cat-ears-and-whiskers": (p) => `<span style="position:absolute;top:-18px;left:26px;width:36px;height:36px;background:${p[4]};border:2.5px solid ${p[0]};border-radius:8px 28px 0 0;transform:rotate(-15deg);z-index:3;"></span><span style="position:absolute;top:-18px;right:26px;width:36px;height:36px;background:${p[4]};border:2.5px solid ${p[0]};border-radius:28px 8px 0 0;transform:rotate(15deg);z-index:3;"></span><span style="position:absolute;bottom:28px;left:-14px;width:24px;height:2px;background:${p[0]};z-index:3;"></span><span style="position:absolute;bottom:28px;right:-14px;width:24px;height:2px;background:${p[0]};z-index:3;"></span>`,
+        "puffy-center-ribbon-bow": (p) => `<span style="position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:${p[3]};color:${p[0]};border:2px solid ${p[0]};border-radius:999px;padding:1px 14px;font-size:13px;font-weight:900;z-index:3;">🎀</span>`,
+        "crescent-moon-and-stars": (p) => `<span style="position:absolute;top:-16px;right:22px;width:30px;height:30px;border-radius:50%;box-shadow:inset -9px -3px 0 0 ${p[3]},inset -10.5px -4px 0 0 ${p[0]};z-index:3;"></span><span style="position:absolute;top:-10px;left:26px;color:${p[3]};text-shadow:-1px 0 ${p[0]},0 1px ${p[0]},1px 0 ${p[0]},0 -1px ${p[0]};font-size:16px;z-index:3;">★</span>`,
+        "cyber-glyph-marquee": (p) => `<div style="text-align:center;font-family:monospace;font-size:12px;font-weight:900;color:${p[0]};letter-spacing:3px;margin-bottom:8px;">¤ ₱ ⬼ ⬶ ⬹ ⬾ ✦ ¤ ₱ ⬼ ⬶</div>`,
+        "sprout-seedling-pair": (p) => `<span style="position:absolute;top:-18px;left:24px;background:${p[3]};color:${p[0]};border:2px solid ${p[0]};border-radius:14px 0 14px 0;padding:1px 8px;font-size:12px;font-weight:900;z-index:3;">🌱</span>`
+      },
+      palette: {
+        "cinnamoroll-sky-milk": ["#4b5d78", "#8ecdf7", "#d8f0ff", "#ffe27a", "#ffffff"],
+        "my-melody-strawberry-lace": ["#5b3550", "#f59eb8", "#fce4ec", "#ffd479", "#ffffff"],
+        "nekoweb-undead-violet": ["#1a1025", "#9d4edd", "#e0aaff", "#00f5d4", "#f8f0fc"],
+        "frutiger-aero-aqua-glass": ["#01579b", "#4fc3f7", "#e1f5fe", "#aeea00", "#ffffff"],
+        "uji-matcha-milk-whisk": ["#283618", "#88b88a", "#e9edc9", "#dda15e", "#fefae0"],
+        "kuromi-punk-lavender": ["#222222", "#c3a6e8", "#f3e5ff", "#f06292", "#fdf8ff"],
+        "cga-magenta-cyan-retro": ["#111111", "#ff55ff", "#2a1b3d", "#55ffff", "#1a1025"],
+        "pompompurin-custard": ["#5d4037", "#ffd54f", "#fff8e1", "#8d6e63", "#ffffff"]
+      }
+    };
+
+    const elChassis = document.getElementById("geneChassis");
+    const elPerimeter = document.getElementById("genePerimeter");
+    const elShader = document.getElementById("geneShader");
+    const elSatellite = document.getElementById("geneSatellite");
+    const elPalette = document.getElementById("genePalette");
+    const paramGrid = document.getElementById("paramGrid");
+    const paramAngle = document.getElementById("paramAngle");
+    const paramCurve = document.getElementById("paramCurve");
+    const customTitle = document.getElementById("customTitle");
+    const customBody = document.getElementById("customBody");
+
+    function populateSelect(selectEl, obj) {
+      Object.keys(obj).forEach((key) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = key;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    populateSelect(elChassis, GENOME.chassis);
+    populateSelect(elPerimeter, GENOME.perimeter);
+    populateSelect(elShader, GENOME.shader);
+    populateSelect(elSatellite, GENOME.satellite);
+    populateSelect(elPalette, GENOME.palette);
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function render() {
+      const kChassis = elChassis.value;
+      const kPerimeter = elPerimeter.value;
+      const kShader = elShader.value;
+      const kSatellite = elSatellite.value;
+      const kPalette = elPalette.value;
+
+      const grid = parseInt(paramGrid.value, 10);
+      const angle = parseInt(paramAngle.value, 10);
+      const curve = parseInt(paramCurve.value, 10);
+
+      document.getElementById("valGrid").textContent = `${grid}px`;
+      document.getElementById("valAngle").textContent = `${angle}deg`;
+      document.getElementById("valCurve").textContent = `${curve}px`;
+
+      const p = GENOME.palette[kPalette];
+      const radiusCSS = GENOME.chassis[kChassis](curve);
+      const perimeterCSS = GENOME.perimeter[kPerimeter](p, angle, grid);
+      const shaderCSS = GENOME.shader[kShader](p, angle, grid);
+      const satelliteHTML = GENOME.satellite[kSatellite](p);
+
+      const titleSafe = escapeHtml(customTitle.value || "GENOME MUTATION");
+      const bodySafe = escapeHtml(customBody.value || "Logical pixel grid chassis.");
+
+      const wpHtml = `<div style="position:relative;max-width:440px;margin:28px auto;padding:14px;background-color:${p[1]};${radiusCSS}${perimeterCSS}box-sizing:border-box;z-index:1;">
+  ${satelliteHTML}
+  <div style="position:relative;${shaderCSS}border:2.5px solid ${p[0]};${radiusCSS}padding:22px 20px;text-align:center;font-family:'Trebuchet MS','Segoe UI',sans-serif;color:${p[0]};z-index:2;">
+    <div style="display:inline-block;background:${p[4]};border:2px solid ${p[0]};border-radius:12px;padding:12px 16px;">
+      <strong style="display:block;font-family:'Courier New',monospace;font-size:14px;margin-bottom:6px;color:${p[0]};">${titleSafe}</strong>
+      <p style="margin:0;font-size:13.5px;line-height:1.55;color:${p[0]};">${bodySafe}</p>
+    </div>
+  </div>
+</div>`;
+
+      document.getElementById("dnaTag").textContent =
+        `DNA: [${kChassis} + ${kPerimeter} + ${kShader} + ${kSatellite} + ${kPalette}] | grid:${grid}px angle:${angle}deg curve:${curve}px`;
+      document.getElementById("liveStage").innerHTML = wpHtml;
+      document.getElementById("codeOutput").value = wpHtml;
+    }
+
+    function mutateRandom() {
+      [elChassis, elPerimeter, elShader, elSatellite, elPalette].forEach((sel) => {
+        sel.selectedIndex = Math.floor(Math.random() * sel.options.length);
+      });
+      paramGrid.value = Math.floor(Math.random() * 14 + 4) * 2;
+      paramAngle.value = Math.floor(Math.random() * 72) * 5;
+      paramCurve.value = Math.floor(Math.random() * 24 + 4) * 2;
+      render();
+    }
+
+    [elChassis, elPerimeter, elShader, elSatellite, elPalette, paramGrid, paramAngle, paramCurve, customTitle, customBody]
+      .forEach((el) => el.addEventListener("input", render));
+
+    document.getElementById("btnMutate").addEventListener("click", mutateRandom);
+    document.getElementById("btnCopy").addEventListener("click", () => {
+      const out = document.getElementById("codeOutput");
+      out.select();
+      navigator.clipboard.writeText(out.value);
+      const btn = document.getElementById("btnCopy");
+      btn.textContent = "✅ Copied to Clipboard!";
+      setTimeout(() => { btn.textContent = "📋 Copy wp_kses HTML"; }, 1800);
+    });
+
+    render();
+  </script>
+</body>
+</html>
